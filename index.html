@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 日本賞櫻四大方案・動態互動導覽</title>
+  <meta name="description" content="2027/3/25–4/8 高雄小港進出・帶長輩輕鬆看千株櫻花海：北九州、東京＋東靜岡、岡山高松、廣島宮島四大精選方案互動導覽與家人投票。" />
+  <meta property="og:title" content="2027 日本賞櫻四大方案・動態互動導覽" />
+  <meta property="og:description" content="高雄小港進出・5～6 天帶長輩輕鬆賞櫻：動態路線地圖、每日行程、長輩大字自動播放與家人投票區。" />
+  <meta property="og:type" content="website" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --muted-foreground: #475569;
+      --primary: #e11d48;
+      --primary-foreground: #ffffff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0f172a;
+        --foreground: #f8fafc;
+        --card: #1e293b;
+        --border: #334155;
+        --muted-foreground: #94a3b8;
+        --primary: #f43f5e;
+        --primary-foreground: #ffffff;
+      }
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background: var(--background, #f8fafc);
+      color: var(--foreground, #0f172a);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      overflow-x: hidden;
+      transition: font-size 0.2s ease;
+    }
+    body.elder-large {
+      font-size: 18px;
+    }
+    body.elder-large .scale-text {
+      font-size: 1.12em;
+      line-height: 1.75;
+    }
+
+    /* Subtle sakura petal drift */
+    .petal-layer {
+      pointer-events: none;
+      overflow: hidden;
+    }
+    @keyframes petalFall {
+      0% { transform: translate3d(0, -10%, 0) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.72; }
+      85% { opacity: 0.55; }
+      100% { transform: translate3d(70px, 115%, 0) rotate(240deg); opacity: 0; }
+    }
+    .petal {
+      position: absolute;
+      width: 12px;
+      height: 10px;
+      border-radius: 80% 10% 80% 10%;
+      background: linear-gradient(135deg, #fda4af, #ffe4e6);
+      animation: petalFall linear infinite;
+      opacity: 0;
+    }
+
+    /* Scroll reveal parallax cards */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Animated SVG route stroke draw */
+    .route-draw {
+      transition: opacity 0.35s ease, stroke-width 0.3s ease;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.9); opacity: 0.85; }
+      70% { transform: scale(1.9); opacity: 0; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+    .pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 2.1s ease-out infinite;
+    }
+
+    /* Slideshow transitions */
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .slide-anim {
+      animation: slideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Hide scrollbar on horizontal pill strips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .petal, .pulse-ring { animation: none !important; }
+      .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+
+  <!-- Sticky Compact Top Bar -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-[var(--card)]/90 border-b border-[var(--border)]">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-rose-500/15 text-rose-500 font-bold text-base shrink-0">🌸</span>
+        <div class="min-w-0">
+          <div class="font-bold text-sm sm:text-base truncate text-[var(--foreground)]">2027 日本賞櫻・家庭提案</div>
+          <div class="text-xs text-[var(--muted-foreground)] hidden sm:block">3/25–4/8 同花期・高雄小港進出・5～6 天帶長輩</div>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-4 text-xs font-medium text-[var(--muted-foreground)]">
+        <a href="#map-section" class="hover:text-[var(--foreground)] transition">動態地圖</a>
+        <a href="#plans-section" class="hover:text-[var(--foreground)] transition">四大方案</a>
+        <a href="#compare-section" class="hover:text-[var(--foreground)] transition">總比較</a>
+        <a href="#vote-section" class="hover:text-[var(--foreground)] transition">家人投票</a>
+      </nav>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btn-music-toggle" type="button"
+          class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer flex items-center gap-1"
+          title="開啟／關閉櫻花和風古箏背景音樂">
+          <span>🎵</span><span class="hidden sm:inline">櫻花音樂</span>
+        </button>
+        <button id="btn-elder-font" type="button"
+          class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer"
+          title="切換長輩大字閱讀模式">
+          🔍 大字
+        </button>
+        <button id="btn-open-slideshow" type="button"
+          class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-rose-600 text-white hover:bg-rose-700 shadow-sm transition cursor-pointer flex items-center gap-1.5">
+          <span>▶</span><span>自動播放</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section with Subtle Parallax & Drifting Petals -->
+  <section class="relative overflow-hidden border-b border-[var(--border)]">
+    <div id="hero-parallax-bg" class="absolute inset-0 pointer-events-none"
+      style="background: radial-gradient(circle at 18% 22%, rgba(225,29,72,0.13), transparent 46%), radial-gradient(circle at 82% 28%, rgba(37,99,235,0.11), transparent 46%), radial-gradient(circle at 52% 88%, rgba(5,150,105,0.09), transparent 45%);">
+    </div>
+    <div id="petal-container" class="petal-layer absolute inset-0"></div>
+
+    <div class="relative max-w-6xl mx-auto px-4 py-10 sm:py-14">
+      <div class="max-w-3xl">
+        <div class="inline-flex flex-wrap items-center gap-2 text-xs font-semibold px-3 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] mb-4">
+          <span class="text-rose-500 font-bold">✈ 高雄小港（KHH）進出</span>
+          <span>•</span>
+          <span>2027/3/25–4/8 黃金同花期</span>
+          <span>•</span>
+          <span>排除關西＆北陸</span>
+        </div>
+
+        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[var(--foreground)] leading-tight mb-4">
+          帶長輩輕鬆看千株櫻花海：<br class="hidden sm:inline" />
+          四條精選動線一次看懂
+        </h1>
+
+        <p class="scale-text text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed mb-6">
+          專為 <strong class="text-[var(--foreground)]">3～4 人家族旅行（5～6 天）</strong> 設計：全程只換一次飯店（市區連住＋<strong class="text-[var(--foreground)]">1 晚質感溫泉一泊二食</strong>），以平路散步、計程車與 1 日包車取代鐵腿轉車，同時滿足<strong class="text-[var(--foreground)]">爆量櫻花海、名城庭園、觀光列車／遊船與頂級海鮮・鰻魚飯・黑豚地雞懷石</strong>。
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="btn-hero-slideshow" type="button"
+            class="px-5 py-2.5 rounded-xl text-sm font-bold bg-rose-600 text-white hover:bg-rose-700 shadow-md transition cursor-pointer flex items-center gap-2">
+            <span>▶</span><span>自動播放投影片（長輩大字版）</span>
+          </button>
+          <a href="#map-section"
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:opacity-85 transition">
+            🗺️ 先看動態路線地圖 ↓
+          </a>
+        </div>
+      </div>
+
+      <!-- Compact Condition Summary Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-8">
+        <div class="rounded-xl p-3 bg-[var(--card)]/90 border border-[var(--border)]">
+          <div class="text-xs text-[var(--muted-foreground)]">預計時間</div>
+          <div class="font-bold text-sm mt-0.5 text-[var(--foreground)]">2027/3/25–4/8</div>
+        </div>
+        <div class="rounded-xl p-3 bg-[var(--card)]/90 border border-[var(--border)]">
+          <div class="text-xs text-[var(--muted-foreground)]">輕鬆交通</div>
+          <div class="font-bold text-sm mt-0.5 text-[var(--foreground)]">觀光列車・小黃＋包車</div>
+        </div>
+        <div class="rounded-xl p-3 bg-[var(--card)]/90 border border-[var(--border)]">
+          <div class="text-xs text-[var(--muted-foreground)]">住宿節奏</div>
+          <div class="font-bold text-sm mt-0.5 text-[var(--foreground)]">市區連住＋1 晚溫泉</div>
+        </div>
+        <div class="rounded-xl p-3 bg-[var(--card)]/90 border border-[var(--border)]">
+          <div class="text-xs text-[var(--muted-foreground)]">賞櫻與美食</div>
+          <div class="font-bold text-sm mt-0.5 text-[var(--foreground)]">千株花海・海鮮懷石</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 1: Interactive Animated Japan Map -->
+  <section id="map-section" class="max-w-6xl mx-auto px-4 py-10 sm:py-12">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
+      <div>
+        <div class="text-xs font-bold uppercase tracking-wider text-rose-500 mb-1">Interactive Route Map</div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-[var(--foreground)]">動態日本路線地圖：點擊切換方案動畫</h2>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">點下方任一方案，地圖會自動縮放並動態繪製「高雄直飛 → 當地列車／遊船／包車」完整動線。</p>
+      </div>
+      <button id="btn-replay-map" type="button"
+        class="self-start sm:self-auto px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer">
+        ↻ 重播路線動畫
+      </button>
+    </div>
+
+    <!-- Scrollable Plan Switcher Tabs -->
+    <div id="map-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-4">
+      <button data-plan="all" class="map-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer">🗺️ 四方案總覽</button>
+      <button data-plan="p1" class="map-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer">🥇 ① 北九州</button>
+      <button data-plan="p2" class="map-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer">🥈 ② 東京＋東靜岡</button>
+      <button data-plan="p3" class="map-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer">🥉 ③ 岡山・高松</button>
+      <button data-plan="p4" class="map-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer">4️⃣ ④ 廣島・宮島</button>
+    </div>
+
+    <!-- Map + Live Spotlight Panel -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <div class="lg:col-span-8 rounded-2xl border border-[var(--border)] bg-[var(--card)] overflow-hidden shadow-sm">
+        <div class="w-full overflow-x-auto">
+          <svg id="japan-map-svg" viewBox="0 0 960 560" class="w-full h-auto block min-w-[540px]" role="img" aria-label="2027 日本賞櫻四大方案動態地圖"></svg>
+        </div>
+        <div class="px-4 py-2.5 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+          <div class="flex flex-wrap items-center gap-4">
+            <span class="inline-flex items-center gap-1.5"><span class="inline-block w-5 h-0.5 bg-current"></span> 實線：新幹線／觀光列車／遊船</span>
+            <span class="inline-flex items-center gap-1.5"><span class="inline-block w-5 border-t-2 border-dashed border-current"></span> 虛線：包車串聯／高雄直飛航線</span>
+          </div>
+          <span class="font-medium">點擊地圖上的城市圓點也可查看亮點</span>
+        </div>
+      </div>
+
+      <!-- Right Info Spotlight Panel -->
+      <div id="map-spotlight" class="lg:col-span-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-sm flex flex-col justify-between">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Parallax Scroll Storytelling Cards for All 4 Plans -->
+  <section id="plans-section" class="max-w-6xl mx-auto px-4 py-8 sm:py-12 border-t border-[var(--border)]">
+    <div class="mb-8 reveal">
+      <div class="text-xs font-bold uppercase tracking-wider text-rose-500 mb-1">Scroll Guide</div>
+      <h2 class="text-xl sm:text-2xl font-extrabold text-[var(--foreground)]">四大推薦方案・每日節奏導覽</h2>
+      <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">點選每個方案裡的 <strong>Day 1～Day 6</strong> 按鈕，即可快速看當天的賞櫻量、餐飲亮點與長輩防累貼士。</p>
+    </div>
+
+    <div id="plan-cards-container" class="space-y-8">
+      <!-- Populated dynamically by JS -->
+    </div>
+  </section>
+
+  <!-- Section 3: Responsive Comparison Matrix -->
+  <section id="compare-section" class="max-w-6xl mx-auto px-4 py-10 border-t border-[var(--border)]">
+    <div class="mb-5 reveal">
+      <div class="text-xs font-bold uppercase tracking-wider text-rose-500 mb-1">Side-by-Side Comparison</div>
+      <h2 class="text-xl sm:text-2xl font-extrabold text-[var(--foreground)]">四方案一句話總評比</h2>
+    </div>
+
+    <div class="reveal rounded-2xl border border-[var(--border)] bg-[var(--card)] overflow-hidden shadow-sm">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[680px]">
+          <thead>
+            <tr class="border-b border-[var(--border)] bg-[var(--background)]/60">
+              <th class="p-3.5 font-bold text-[var(--muted-foreground)] w-28">比較項目</th>
+              <th class="p-3.5 font-extrabold text-rose-600">🥇 ① 北九州</th>
+              <th class="p-3.5 font-extrabold text-blue-600">🥈 ② 東京＋東靜岡</th>
+              <th class="p-3.5 font-extrabold text-emerald-600">🥉 ③ 岡山・高松</th>
+              <th class="p-3.5 font-extrabold text-amber-600">4️⃣ ④ 廣島・宮島</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border)] scale-text">
+            <tr>
+              <td class="p-3.5 font-bold text-[var(--muted-foreground)]">高雄小港直飛</td>
+              <td class="p-3.5"><strong class="text-[var(--foreground)]">華航／長榮直飛福岡</strong><br>華航直飛熊本（可不同點）</td>
+              <td class="p-3.5"><strong class="text-[var(--foreground)]">華航／長榮天天直飛</strong><br>東京成田班次最多</td>
+              <td class="p-3.5"><strong class="text-[var(--foreground)]">虎航直飛岡山</strong><br>每週 3 班午去晚回</td>
+              <td class="p-3.5"><strong class="text-[var(--foreground)]">高雄無直飛</strong><br>飛福岡轉新幹線 1h 或岡山 40m</td>
+            </tr>
+            <tr>
+              <td class="p-3.5 font-bold text-[var(--muted-foreground)]">爆量櫻花實力</td>
+              <td class="p-3.5">小城 3,000＋西公園 1,300＋舞鶴 1,000＋熊本城 800 株</td>
+              <td class="p-3.5">新宿御苑千株＋目黑川/隅田川＋伊豆 3km 隧道＆櫻之里千株</td>
+              <td class="p-3.5">旭川 1.3km 隧道＋倉敷酒津 500 株＋雙名園（選配津山千株）</td>
+              <td class="p-3.5">岩國錦帶橋 1,500–3,000＋尾道千光寺 1,500 株（宮島偏點綴）</td>
+            </tr>
+            <tr>
+              <td class="p-3.5 font-bold text-[var(--muted-foreground)]">列車與遊船</td>
+              <td class="p-3.5">由布院之森＋柳川遊船</td>
+              <td class="p-3.5">Saphir 踊り子＋三島新幹線＋目黑川/隅田川遊船</td>
+              <td class="p-3.5">瀨戶大橋二樓海景＋倉敷川舟＋栗林公園和船</td>
+              <td class="p-3.5">世界遺產高速船＋海景列車 etSETOra</td>
+            </tr>
+            <tr>
+              <td class="p-3.5 font-bold text-[var(--muted-foreground)]">1 晚溫泉美食</td>
+              <td class="p-3.5">由布院溫泉・豐後海鮮＆地雞懷石・百年柳川鰻魚飯</td>
+              <td class="p-3.5">伊豆海景溫泉・金目鯛＆龍蝦懷石・三島百年櫻家鰻魚飯</td>
+              <td class="p-3.5">琴平溫泉（免爬梯）・讚岐夢豚＆瀨戶內鯛魚海鮮懷石</td>
+              <td class="p-3.5">宮島島上溫泉看大鳥居・廣島肥美牡蠣＆星鰻懷石</td>
+            </tr>
+            <tr>
+              <td class="p-3.5 font-bold text-[var(--muted-foreground)]">最需要留意</td>
+              <td class="p-3.5">由布院之森須於 1 個月前搶票（備案包車或由布號）</td>
+              <td class="p-3.5">熱門賞櫻區人潮較多、市區缺天守閣（上野僅排平日早鳥）</td>
+              <td class="p-3.5">虎航廉航需加購前排座、金刀比羅宮免爬 785 階</td>
+              <td class="p-3.5">頭尾多轉乘新幹線、廣島城天守閣 2026/3 起閉城</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Family Voting & LINE Share Box -->
+  <section id="vote-section" class="max-w-6xl mx-auto px-4 py-10 pb-16 border-t border-[var(--border)]">
+    <div class="reveal rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-7 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-rose-500 mb-1">Family Poll</div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-[var(--foreground)]">家人投票區：最想去哪一個？</h2>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">家人看完可以直接點擊投票（支援多選累計），按下方按鈕就能複製摘要貼回 LINE 群組！</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-reset-vote" type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer">
+            重置票數
+          </button>
+          <button id="btn-copy-vote" type="button"
+            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition cursor-pointer">
+            📋 複製結果貼到 LINE
+          </button>
+        </div>
+      </div>
+
+      <div id="vote-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <!-- Populated by JS -->
+      </div>
+      <div id="copy-toast" class="hidden mt-3 text-xs font-semibold text-emerald-600">✅ 已複製到剪貼簿！直接打開家庭 LINE 群組貼上即可。</div>
+    </div>
+  </section>
+
+  <!-- Fullscreen Auto-Play Slideshow Overlay (Elder-Friendly Big Type Mode) -->
+  <div id="slideshow-modal" class="fixed inset-0 z-50 hidden bg-[var(--background)]/95 backdrop-blur-lg flex-col">
+    <!-- Top Progress & Controls -->
+    <div class="border-b border-[var(--border)] bg-[var(--card)] px-4 py-3">
+      <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-extrabold text-rose-500">🌸 自動播放模式</span>
+          <span id="slide-counter" class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">1 / 6</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-slide-music" type="button"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer">
+            🎵 櫻花音樂：開
+          </button>
+          <button id="btn-slide-speed" type="button"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer">
+            ⏱ 慢速 9 秒（長輩閱讀）
+          </button>
+          <button id="btn-slide-toggle" type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white cursor-pointer">
+            ⏸ 暫停播放
+          </button>
+          <button id="btn-close-slideshow" type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer">
+            ✕ 關閉
+          </button>
+        </div>
+      </div>
+      <!-- Animated Progress Bar -->
+      <div class="max-w-5xl mx-auto mt-2.5 h-1.5 rounded-full bg-[var(--border)] overflow-hidden">
+        <div id="slide-progress" class="h-full bg-rose-500 transition-all duration-100" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Main Slide Stage -->
+    <div class="flex-1 overflow-y-auto flex justify-center p-4 sm:p-8">
+      <div id="slide-stage" class="w-full max-w-5xl my-auto">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+
+    <!-- Bottom Prev/Next Controls -->
+    <div class="border-t border-[var(--border)] bg-[var(--card)] px-4 py-3">
+      <div class="max-w-5xl mx-auto flex items-center justify-between gap-4">
+        <button id="btn-slide-prev" type="button"
+          class="px-4 py-2 rounded-xl text-sm font-bold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-85 cursor-pointer">
+          ◀ 上一頁
+        </button>
+        <div id="slide-dots" class="flex items-center gap-2"></div>
+        <button id="btn-slide-next" type="button"
+          class="px-4 py-2 rounded-xl text-sm font-bold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+          下一頁 ▶
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA: Four Finalized 2027 Sakura Plans (Kaohsiung KHH Departure)
+    // =========================================================================
+    const PLANS = {
+      p1: {
+        id: "p1",
+        rank: "🥇 第 1 推薦",
+        shortName: "北九州・千株爆量花海",
+        region: "福岡・熊本・小城／柳川・由布院",
+        color: "#E11D48",
+        flight: "華航／長榮直飛福岡・華航直飛熊本（可不同點進出）",
+        bloom: "平地 3 月底滿開＋高海拔由布院 4 月初接棒（雙花期最穩）",
+        sakura: "小城公園 3,000 株＋西公園 1,300 株＋舞鶴公園 1,000 株＋熊本城 800 株＋秋月 500m 櫻花隧道",
+        transport: "由布院之森觀光列車＋九州新幹線 35 分＋柳川遊船＋1 日包車",
+        onsenFood: "由布院溫泉一泊二食（豐後水道海鮮＆大分地雞懷石）、柳川百年蒸籠鰻魚飯、博多水炊鍋＆玄界灘壽司",
+        elderTip: "福岡機場進博多僅 15 分鐘！熊本城有無障礙空中步道免爬梯，西公園計程車直上展望區。",
+        viewBox: "95 250 320 260",
+        stops: ["fukuoka", "kumamoto", "yufuin", "ogi", "yanagawa"],
+        routes: [
+          { from: "fukuoka", to: "kumamoto", bend: 12, dashed: false },
+          { from: "fukuoka", to: "yufuin", bend: -14, dashed: false },
+          { from: "fukuoka", to: "ogi", bend: 12, dashed: true },
+          { from: "ogi", to: "yanagawa", bend: 8, dashed: true },
+          { from: "yanagawa", to: "kumamoto", bend: 8, dashed: true }
+        ],
+        flightTo: "fukuoka",
+        days: [
+          { d: "Day 1", title: "高雄直飛福岡 → 千株護城河", desc: "機場小黃 15 分直達博多飯店寄放行李 → 舞鶴公園（1,000 株）＆大濠公園湖畔喝茶 → 晚餐博多水炊鍋（濃郁雞白湯）或稚加榮活魚海鮮料亭。" },
+          { d: "Day 2", title: "新幹線赴熊本 → 無障礙名城＋名園", desc: "九州新幹線 35 分抵熊本 → 熊本城搭電梯走無障礙空中步道看 800 株櫻花包圍天守閣 → 勝烈亭米其林鹿兒島六白黑豚炸豬排 → 水前寺成趣園茶室喝抹茶。" },
+          { d: "Day 3", title: "由布院之森 → 溫泉一泊二食", desc: "大行李寄博多飯店，帶過夜包搭人氣觀光列車「由布院之森」→ 大分川櫻花油菜花＋金鱗湖 → 入住質感溫泉旅館享豐後海鮮＆大分冠地雞懷石。" },
+          { d: "Day 4", title: "晨湯返博多 → 西公園 1,300 株＋海鮮大餐", desc: "泡晨湯慢退房、吃由布まぶし地雞／鰻魚釜飯 → 返博多午休 → 計程車直上西公園展望區（1,300 株免爬坡）→ 晚餐玄界灘頂級壽司或呼子活烏賊懷石。" },
+          { d: "Day 5", title: "1 日包車：柳川遊船＋3,000 株花海", desc: "7 人座專車飯店接送 → 柳川遊船 60 分鐘穿過垂柳櫻花 → 百年本吉屋蒸籠鰻魚飯 → 看花況衝佐賀小城公園（3,000 株）或秋月櫻花隧道。" },
+          { d: "Day 6", title: "博多站採買 → 15 分鐘直達機場", desc: "睡飽吃早餐，車站買齊明太子與伴手禮，15 分鐘搭車到機場從容飛回高雄。" }
+        ]
+      },
+      p2: {
+        id: "p2",
+        rank: "🥈 第 2 推薦",
+        shortName: "東京＋東靜岡（伊豆・三島）",
+        region: "東京・熱海・伊豆高原・三島",
+        color: "#2563EB",
+        flight: "華航／長榮等高雄天天直飛東京成田（NRT）",
+        bloom: "新宿御苑 65 品種接力到 4 月中＋伊豆／三島 3 月底～4 月初滿開",
+        sakura: "新宿御苑 1,000 株＋隅田公園 1,000 株＋目黑川 800 株＋伊豆高原 3km 隧道＆大室山櫻之里 1,000+ 株",
+        transport: "去程搭全車商務艙 Saphir 踊り子 → 包車玩伊豆三島 → 三島新幹線 45 分飆回東京（不走回頭路）",
+        onsenFood: "熱海／伊豆海景溫泉（金目鯛姿煮＋伊勢龍蝦鮑魚懷石）、三島百年櫻家鰻魚飯、東京江戶前壽司與百年天婦羅",
+        elderTip: "上野恩賜公園若想朝聖，務必排「平日 07:30–09:00 早鳥快閃」避開 10 點後單行道推擠人潮；大室山免搭吊椅直接在山下看櫻之里千株花海。",
+        viewBox: "560 155 340 270",
+        stops: ["tokyo", "atami", "izukogen", "mishima"],
+        routes: [
+          { from: "tokyo", to: "atami", bend: 14, dashed: false },
+          { from: "atami", to: "izukogen", bend: 6, dashed: false },
+          { from: "izukogen", to: "mishima", bend: -14, dashed: true },
+          { from: "mishima", to: "tokyo", bend: -20, dashed: false }
+        ],
+        flightTo: "tokyo",
+        days: [
+          { d: "Day 1", title: "高雄直飛東京 → 專車進東京站飯店", desc: "華航／長榮抵成田 → 預訂 3–4 人機場專車或 N'EX 直達東京車站／銀座旁 4 星飯店，晚上輕鬆吃江戶前壽司、百年天婦羅或黑豚涮涮鍋。" },
+          { d: "Day 2", title: "新宿御苑千株＋坐船看櫻花拱門", desc: "上午新宿御苑（1,000 株平地草坪、售票禁酒最悠閒）→ 下午搭預約制目黑川賞櫻遊船或隅田川水上巴士，免在橋上人擠人。" },
+          { d: "Day 3", title: "豪華海景列車 → 東靜岡海景溫泉", desc: "大行李寄東京飯店，搭全車商務艙「Saphir 踊り子」1 小時 20 分看海直達熱海／伊豆 → 入住面海溫泉旅館吃金目鯛＋龍蝦鮑魚海鮮懷石。" },
+          { d: "Day 4", title: "包車伊豆櫻花隧道 → 三島新幹線回東京", desc: "專車穿梭伊豆高原 3 公里櫻花隧道 → 大室山櫻之里（1,000+ 株）→ 三島大社賞櫻＋吃百年「櫻家」鰻魚飯（晴天同框富士山）→ JR 三島搭新幹線 45 分秒回東京！" },
+          { d: "Day 5", title: "早鳥上野／千鳥淵＋江戶名園採買", desc: "可選平日 07:30 小黃快閃上野公園（人少好拍）→ 千鳥淵平路段 → 六義園／小石川後樂園喝抹茶 → 銀座百貨最後採買＆頂級壽司收尾。" },
+          { d: "Day 6", title: "悠閒退房 → 專車直達機場返高雄", desc: "飯店悠閒早餐後搭專車赴成田機場，輕鬆返抵高雄。（註：若長輩堅持箱根且排 4/3 後，Day 3–4 可改箱根）" }
+        ]
+      },
+      p3: {
+        id: "p3",
+        rank: "🥉 第 3 推薦",
+        shortName: "岡山・高松・瀨戶內雙名園",
+        region: "岡山・倉敷・高松・琴平溫泉",
+        color: "#059669",
+        flight: "台灣虎航高雄直飛岡山（OKJ，每週 3 班午去晚回免轉車）",
+        bloom: "岡山・倉敷・高松集中在 3/28–4/6，花期完全一致",
+        sakura: "岡山旭川 1.3km 櫻花隧道＋倉敷酒津公園 500 株平地水岸花海＋後樂園＆栗林公園（選配津山城 1,000 株）",
+        transport: "瀨戶大橋 Marine Liner（二樓海景展望座）＋倉敷川舟遊船＋栗林公園和船遊湖",
+        onsenFood: "琴平溫泉名湯一泊二食（讚岐夢豚＋瀨戶內鯛魚海鮮懷石）、岡山祭壽司＆美星黑豬、讚岐烏龍麵＆岡山水果聖代",
+        elderTip: "四案裡全程最平坦、人潮最舒壓！岡山城內有電梯輕鬆登樓；琴平只逛山下平地商店街吃烏龍麵泡好湯，完全不用爬金刀比羅宮 785 階梯。",
+        viewBox: "335 205 320 250",
+        stops: ["okayama", "kurashiki", "takamatsu", "kotohira"],
+        routes: [
+          { from: "okayama", to: "kurashiki", bend: -8, dashed: false },
+          { from: "okayama", to: "takamatsu", bend: 8, dashed: false },
+          { from: "takamatsu", to: "kotohira", bend: 8, dashed: false }
+        ],
+        flightTo: "okayama",
+        days: [
+          { d: "Day 1", title: "高雄直飛岡山 → 車站飯店＋瀨戶內海鮮", desc: "虎航午班機直達岡山（建議加購前排大座）→ 機場巴士 30 分抵岡山站旁 4 星飯店，晚餐大啖瀨戶內鮮魚壽司、岡山散壽司或美星黑豬料理。" },
+          { d: "Day 2", title: "三大名園＋電梯名城＋1.3km 櫻花道", desc: "小黃 10 分赴岡山後樂園（極平坦）＋岡山城（搭電梯登樓俯瞰櫻花）→ 漫步相連的旭川 1.3 公里河堤櫻花隧道＋吃水果聖代。" },
+          { d: "Day 3", title: "倉敷水岸 500 株花海＋川舟遊船", desc: "上午先逛在地人最愛的酒津公園（500 株超平坦水岸櫻花隧道）→ 中午進倉敷美觀吃鯛魚海鮮御膳，下午搭川舟遊船賞白牆垂柳櫻花。" },
+          { d: "Day 4", title: "跨海列車 → 三星庭園和船 → 琴平溫泉", desc: "大行李寄岡山飯店，搭 Marine Liner 二樓海景座跨瀨戶大橋抵高松 → 栗林公園搭傳統和船遊湖賞櫻 → 入住琴平名湯享讚岐夢豚＆瀨戶內海鮮懷石。" },
+          { d: "Day 5", title: "琴平晨湯慢逛 → 返岡山（選配津山千株）", desc: "泡晨湯、逛金刀比羅宮山下完全平坦表參道吃現打烏龍麵（不爬階梯！）→ 午後返岡山休息（花迷亦可包車衝津山城 1,000 株）。" },
+          { d: "Day 6", title: "岡山百貨採買 → 晚班機從容返高雄", desc: "採買岡山白桃甜點與伴手禮，搭午／晚班機輕鬆返回高雄。" }
+        ]
+      },
+      p4: {
+        id: "p4",
+        rank: "4️⃣ 第 4 推薦",
+        shortName: "廣島・宮島＋岩國錦帶橋",
+        region: "廣島・宮島・岩國・尾道",
+        color: "#D97706",
+        flight: "高雄無直飛：華航／長榮飛福岡轉新幹線 1h，或虎航飛岡山轉 40m",
+        bloom: "廣島・宮島・岩國集中在 3/29–4/6，花期準確",
+        sakura: "岩國錦帶橋 1,500～3,000 株＋尾道千光寺公園 1,500 株＋縮景園＆和平公園（宮島平地為朱紅古蹟點綴）",
+        transport: "世界遺產高速船直達宮島＋海景觀光列車 etSETOra＋尾道千光寺纜車",
+        onsenFood: "住宮島島上溫泉獨享滿退潮大鳥居＋廣島肥美牡蠣全餐＋星鰻飯（穴子飯）＋瀨戶內海鯛魚懷石",
+        elderTip: "宮島不登彌山頂（纜車後有陡階）、尾道千光寺原纜車上下不走階梯；另外廣島城天守閣已於 2026/3 閉城，明年春天僅拍外觀配護城河櫻花。",
+        viewBox: "215 210 340 255",
+        stops: ["hiroshima", "miyajima", "iwakuni", "onomichi"],
+        routes: [
+          { from: "fukuoka", to: "hiroshima", bend: -18, dashed: true },
+          { from: "hiroshima", to: "miyajima", bend: 8, dashed: false },
+          { from: "miyajima", to: "iwakuni", bend: 6, dashed: false },
+          { from: "hiroshima", to: "onomichi", bend: -8, dashed: false }
+        ],
+        flightTo: "fukuoka",
+        days: [
+          { d: "Day 1", title: "高雄→福岡／岡山 → 新幹線進廣島", desc: "飛抵福岡（或岡山）搭山陽新幹線 40–60 分直達廣島站共構 4 星飯店，晚上輕鬆吃道地豬肉海鮮廣島燒與肥美牡蠣。" },
+          { d: "Day 2", title: "縮景園＋岩國錦帶橋 3,000 株大景", desc: "上午平地逛江戶名園縮景園喝茶 → 下午包車或新幹線直攻岩國錦帶橋＆吉香公園（1,500–3,000 株櫻花河岸，視覺最震撼）。" },
+          { d: "Day 3", title: "世界遺產高速船 → 住宮島溫泉一泊二食", desc: "大行李寄廣島，從元安碼頭搭高速船 45 分直達宮島 → 逛平地嚴島神社、吃烤牡蠣＆星鰻飯（不登彌山）→ 住島上溫泉享牡蠣星鰻海鮮懷石。" },
+          { d: "Day 4", title: "清晨獨享大鳥居 → 返廣島海鮮料理夜", desc: "泡晨湯、趁觀光團來前看齊滿退潮兩種大鳥居 → 返廣島平地逛元安川櫻花＆廣島城護城河外觀（天守已閉城）→ 瀨戶內活魚海鮮鐵板燒／料亭大餐。" },
+          { d: "Day 5", title: "海景列車 etSETOra → 尾道千光寺 1,500 株", desc: "搭週末海景觀光列車 etSETOra 赴尾道，搭千光寺纜車上下俯瞰 1,500 株花海＋瀨戶內海（絕不走階梯下山！）；或改搭新幹線快閃岡山後樂園。" },
+          { d: "Day 6", title: "新幹線返福岡／岡山機場 → 返高雄", desc: "返回門戶機場搭機返高雄（若福岡搭晚班機，早上還能順看舞鶴公園）。" }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. GEOGRAPHY & SVG MAP ENGINE (Real Lat/Lon Coordinates)
+    // =========================================================================
+    const LON_MIN = 128.4, LON_MAX = 141.8, LAT_MIN = 30.8, LAT_MAX = 38.4;
+    const COS_LAT = Math.cos(34.5 * Math.PI / 180);
+    const FULL_VB = [0, 0, 960, 560];
+
+    function project(lat, lon) {
+      const padX = 24, padY = 18, w = 912, h = 524;
+      const geoW = (LON_MAX - LON_MIN) * COS_LAT;
+      const geoH = (LAT_MAX - LAT_MIN);
+      const scale = Math.min(w / geoW, h / geoH);
+      const offX = padX + (w - geoW * scale) / 2;
+      const offY = padY + (h - geoH * scale) / 2;
+      return [
+        offX + (lon - LON_MIN) * COS_LAT * scale,
+        offY + (LAT_MAX - lat) * scale
+      ];
+    }
+
+    function polyD(coords) {
+      return coords.map((c, i) => {
+        const [x, y] = project(c[0], c[1]);
+        return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(" ") + " Z";
+    }
+
+    function curveD(p1, p2, bend = 0) {
+      const [x1, y1] = p1, [x2, y2] = p2;
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      const dx = x2 - x1, dy = y2 - y1;
+      const dist = Math.hypot(dx, dy) || 1;
+      const cx = mx + (-dy / dist) * bend;
+      const cy = my + (dx / dist) * bend;
+      return `M${x1.toFixed(1)},${y1.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`;
+    }
+
+    const HONSHU = [
+      [33.95,130.92],[34.15,130.90],[34.38,131.05],[34.45,131.40],[34.72,131.80],[35.05,132.25],
+      [35.42,132.68],[35.56,133.15],[35.50,133.40],[35.53,134.23],[35.65,134.80],[35.75,135.22],
+      [35.55,135.42],[35.65,135.95],[36.12,136.15],[36.55,136.58],[37.05,136.70],[37.45,136.85],
+      [37.52,137.33],[37.15,137.15],[36.95,137.02],[36.78,137.18],[36.88,137.50],[37.15,138.25],
+      [37.45,138.62],[37.92,139.04],[38.30,139.45],[38.80,139.80],[38.80,141.60],[38.30,141.45],
+      [38.25,141.05],[37.80,140.96],[37.20,141.02],[36.85,140.82],[36.35,140.62],[35.95,140.68],
+      [35.72,140.86],[35.55,140.42],[35.15,140.32],[34.90,139.88],[35.05,139.82],[35.38,139.95],
+      [35.65,140.02],[35.66,139.78],[35.44,139.65],[35.26,139.72],[35.14,139.62],[35.31,139.48],
+      [35.26,139.15],[35.10,139.08],[34.88,139.14],[34.60,138.94],[34.62,138.78],[34.92,138.77],
+      [35.11,138.85],[35.12,138.62],[34.95,138.48],[34.60,138.22],[34.67,137.72],[34.58,137.02],
+      [34.72,137.25],[34.85,136.92],[34.72,136.88],[35.06,136.85],[35.02,136.66],[34.65,136.55],
+      [34.48,136.85],[34.25,136.85],[34.05,136.22],[33.65,135.95],[33.44,135.76],[33.62,135.35],
+      [33.92,135.08],[34.22,135.10],[34.45,135.35],[34.69,135.42],[34.68,135.18],[34.64,134.98],
+      [34.76,134.65],[34.72,134.28],[34.58,134.05],[34.45,133.80],[34.48,133.45],[34.38,133.20],
+      [34.34,132.85],[34.22,132.60],[34.37,132.45],[34.25,132.27],[34.08,132.22],[33.88,132.10],
+      [33.98,131.80],[34.02,131.50],[33.96,131.22],[33.95,130.92]
+    ];
+    const KYUSHU = [
+      [33.94,130.96],[33.80,131.02],[33.62,131.32],[33.72,131.65],[33.48,131.72],[33.24,131.60],
+      [33.22,131.88],[32.98,131.95],[32.58,131.70],[32.12,131.52],[31.88,131.48],[31.42,131.32],
+      [31.18,131.02],[31.00,130.68],[31.22,130.72],[31.55,130.72],[31.72,130.68],[31.55,130.55],
+      [31.22,130.58],[31.28,130.26],[31.65,130.28],[32.08,130.20],[32.42,130.48],[32.62,130.62],
+      [32.86,130.58],[33.15,130.35],[33.05,130.12],[32.78,130.36],[32.60,130.15],[32.75,129.85],
+      [33.08,129.68],[33.34,129.55],[33.45,129.96],[33.58,130.15],[33.62,130.40],[33.85,130.65],
+      [33.94,130.96]
+    ];
+    const SHIKOKU = [
+      [34.23,134.62],[34.05,134.62],[33.80,134.66],[33.50,134.30],[33.24,134.18],[33.48,133.90],
+      [33.54,133.55],[33.36,133.28],[32.98,133.02],[32.72,133.01],[32.95,132.70],[33.24,132.52],
+      [33.44,132.38],[33.35,132.02],[33.50,132.45],[33.84,132.70],[34.08,132.98],[33.95,133.20],
+      [34.02,133.62],[34.26,133.65],[34.34,133.88],[34.36,134.08],[34.32,134.35],[34.23,134.62]
+    ];
+    const AWAJI = [[34.61,135.02],[34.42,134.93],[34.22,134.73],[34.32,134.68],[34.50,134.86],[34.61,135.02]];
+    const AMAKUSA = [[32.55,130.22],[32.45,130.36],[32.22,130.16],[32.35,130.00],[32.55,130.22]];
+    const BIWA = [[35.48,136.15],[35.38,136.26],[35.16,136.06],[35.00,135.91],[35.15,135.92],[35.36,136.04],[35.48,136.15]];
+
+    const CITIES = {
+      fukuoka:   { lat: 33.59, lon: 130.40, name: "福岡・博多", plan: "p1", note: "✈ 華航／長榮直飛・舞鶴 1,000＋西公園 1,300 株", lx: -12, ly: -14, anchor: "end" },
+      ogi:       { lat: 33.29, lon: 130.20, name: "小城公園", plan: "p1", note: "3,000 株櫻花名所百選（全平地）", lx: -12, ly: 4, anchor: "end" },
+      yanagawa:  { lat: 33.16, lon: 130.40, name: "柳川遊船", plan: "p1", note: "垂柳櫻花河道＋百年蒸籠鰻魚飯", lx: -12, ly: 16, anchor: "end" },
+      kumamoto:  { lat: 32.80, lon: 130.71, name: "熊本", plan: "p1", note: "✈ 華航直飛・熊本城空中步道＋水前寺成趣園", lx: -12, ly: 14, anchor: "end" },
+      yufuin:    { lat: 33.26, lon: 131.36, name: "由布院溫泉", plan: "p1", note: "由布院之森・高海拔花期保底＋豐後海鮮地雞懷石", lx: 12, ly: 12, anchor: "start" },
+
+      tokyo:     { lat: 35.68, lon: 139.77, name: "東京", plan: "p2", note: "✈ 華航／長榮天天飛・新宿御苑千株＋賞櫻遊船", lx: 12, ly: -10, anchor: "start" },
+      atami:     { lat: 35.10, lon: 139.08, name: "熱海", plan: "p2", note: "Saphir 踊り子全商務艙直達海景溫泉", lx: 12, ly: 2, anchor: "start" },
+      izukogen:  { lat: 34.88, lon: 139.11, name: "伊豆高原・櫻之里", plan: "p2", note: "3km 櫻花隧道＋大室山櫻之里 1,000+ 株", lx: 12, ly: 14, anchor: "start" },
+      mishima:   { lat: 35.12, lon: 138.91, name: "三島", plan: "p2", note: "三島大社＋百年櫻家鰻魚飯 → 新幹線 45m 回東京", lx: -12, ly: 12, anchor: "end" },
+
+      okayama:   { lat: 34.66, lon: 133.92, name: "岡山", plan: "p3", note: "✈ 虎航直飛・後樂園＋岡山城電梯＋旭川 1.3km", lx: 11, ly: -10, anchor: "start" },
+      kurashiki: { lat: 34.60, lon: 133.77, name: "倉敷", plan: "p3", note: "酒津公園 500 株水岸花海＋美觀川舟遊船", lx: -6, ly: -17, anchor: "end" },
+      takamatsu: { lat: 34.34, lon: 134.05, name: "高松栗林", plan: "p3", note: "瀨戶大橋二樓海景＋米其林三星和船遊湖", lx: 14, ly: 4, anchor: "start" },
+      kotohira:  { lat: 34.19, lon: 133.82, name: "琴平溫泉", plan: "p3", note: "住山下泡名湯享讚岐夢豚＆海鮮（不爬 785 階梯）", lx: 10, ly: 20, anchor: "start" },
+
+      hiroshima: { lat: 34.39, lon: 132.46, name: "廣島", plan: "p4", note: "縮景園＋廣島燒＆牡蠣（福岡新幹線 1h 轉入）", lx: -6, ly: -16, anchor: "end" },
+      miyajima:  { lat: 34.30, lon: 132.32, name: "宮島溫泉", plan: "p4", note: "世界遺產高速船直達・住一晚看滿退潮大鳥居", lx: -14, ly: 4, anchor: "end" },
+      iwakuni:   { lat: 34.17, lon: 132.18, name: "岩國錦帶橋", plan: "p4", note: "1,500～3,000 株河岸櫻花百選", lx: -12, ly: 17, anchor: "end" },
+      onomichi:  { lat: 34.41, lon: 133.20, name: "尾道千光寺", plan: "p4", note: "海景列車 etSETOra＋纜車俯瞰 1,500 株花海", lx: -4, ly: 20, anchor: "middle" }
+    };
+
+    const PT = {};
+    Object.keys(CITIES).forEach(k => { PT[k] = project(CITIES[k].lat, CITIES[k].lon); });
+    const KHH_PT = [64, 514];
+    const FUJI_PT = project(35.36, 138.73);
+    const KANSAI_PT = project(34.85, 135.60);
+
+    let currentPlan = "all";
+    let currentVB = [...FULL_VB];
+    let vbAnimFrame = null;
+
+    function buildJapanMap() {
+      const svg = document.getElementById("japan-map-svg");
+      const isLight = document.documentElement.classList.contains("light") ||
+        !window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+      // Use CSS variables so light & dark themes both stay crisp
+      const oceanBg = "var(--background, #e0f2fe)";
+      const landFill = "var(--card, #ffffff)";
+      const landStroke = "var(--border, #94a3b8)";
+      const textMain = "var(--foreground, #0f172a)";
+      const textMuted = "var(--muted-foreground, #64748b)";
+
+      let html = `
+        <defs>
+          <radialGradient id="oceanGlow" cx="50%" cy="45%" r="65%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.16"/>
+            <stop offset="100%" stop-color="#0284c7" stop-opacity="0.04"/>
+          </radialGradient>
+        </defs>
+        <rect x="0" y="0" width="960" height="560" fill="${oceanBg}"/>
+        <rect x="0" y="0" width="960" height="560" fill="url(#oceanGlow)"/>
+
+        <!-- Subtle Ocean Names -->
+        <text x="${project(36.7, 133.6)[0].toFixed(1)}" y="${project(36.7, 133.6)[1].toFixed(1)}" text-anchor="middle" font-size="14" font-weight="700" fill="${textMuted}" opacity="0.32" letter-spacing="8">日本海</text>
+        <text x="${project(31.9, 136.8)[0].toFixed(1)}" y="${project(31.9, 136.8)[1].toFixed(1)}" text-anchor="middle" font-size="14" font-weight="700" fill="${textMuted}" opacity="0.32" letter-spacing="10">太平洋</text>
+
+        <!-- Landmasses -->
+        <g stroke="${landStroke}" stroke-width="1.35" stroke-linejoin="round" fill="${landFill}">
+          <path d="${polyD(HONSHU)}"/>
+          <path d="${polyD(KYUSHU)}"/>
+          <path d="${polyD(SHIKOKU)}"/>
+          <path d="${polyD(AWAJI)}"/>
+          <path d="${polyD(AMAKUSA)}"/>
+        </g>
+        <path d="${polyD(BIWA)}" fill="#38bdf8" fill-opacity="0.25" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="0.9"/>
+
+        <!-- Kansai Excluded Badge -->
+        <g transform="translate(${KANSAI_PT[0].toFixed(1)},${KANSAI_PT[1].toFixed(1)})">
+          <rect x="-42" y="-11" width="84" height="22" rx="11" fill="${landFill}" stroke="${landStroke}" stroke-dasharray="3,2" stroke-width="1"/>
+          <text x="0" y="4" text-anchor="middle" font-size="12" font-weight="600" fill="${textMuted}">✕ 關西排除</text>
+        </g>
+
+        <!-- Mt. Fuji Icon -->
+        <g transform="translate(${FUJI_PT[0].toFixed(1)},${FUJI_PT[1].toFixed(1)})">
+          <polygon points="0,-10 -9,5 9,5" fill="#64748b" opacity="0.85"/>
+          <polygon points="0,-10 -3.5,-4 0,-5.5 3.5,-4" fill="#ffffff"/>
+          <text x="0" y="-14" text-anchor="middle" font-size="12" font-weight="700" fill="${textMuted}">富士山</text>
+        </g>
+      `;
+
+      // Flight Arcs from Kaohsiung
+      const flightTargets = [
+        { pid: "p1", to: "fukuoka", bend: -26, col: PLANS.p1.color },
+        { pid: "p3", to: "okayama", bend: 48, col: PLANS.p3.color },
+        { pid: "p2", to: "tokyo", bend: 92, col: PLANS.p2.color }
+      ];
+      html += `<g id="layer-flights">`;
+      flightTargets.forEach(ft => {
+        const d = curveD(KHH_PT, PT[ft.to], ft.bend);
+        html += `<path data-plan="${ft.pid}" class="flight-arc route-draw" d="${d}" fill="none" stroke="${ft.col}" stroke-width="1.8" stroke-dasharray="5,5" opacity="0.55"/>`;
+      });
+      html += `</g>`;
+
+      // Plan Route Lines
+      html += `<g id="layer-routes">`;
+      Object.values(PLANS).forEach(plan => {
+        plan.routes.forEach((r, idx) => {
+          const d = curveD(PT[r.from], PT[r.to], r.bend);
+          html += `<path id="route-${plan.id}-${idx}" data-plan="${plan.id}" class="plan-route route-draw" d="${d}" fill="none" stroke="${plan.color}" stroke-width="3.2" stroke-linecap="round" ${r.dashed ? 'stroke-dasharray="6,4"' : ''} opacity="0.92"/>`;
+        });
+      });
+      html += `</g>`;
+
+      // Animated Travel Beacon (moves along active route)
+      html += `<g id="layer-beacon"></g>`;
+
+      // City Dots & Labels
+      html += `<g id="layer-cities">`;
+      Object.entries(CITIES).forEach(([key, c]) => {
+        const [x, y] = PT[key];
+        const col = PLANS[c.plan].color;
+        const isHub = ["fukuoka", "tokyo", "okayama", "hiroshima"].includes(key);
+        html += `
+          <g class="city-node cursor-pointer" data-city="${key}" data-plan="${c.plan}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})">
+            ${isHub ? `<circle r="11" fill="${col}" fill-opacity="0.22" class="pulse-ring"/>` : ""}
+            <circle r="${isHub ? 6.5 : 4.8}" fill="#ffffff" stroke="${col}" stroke-width="${isHub ? 3 : 2.3}"/>
+            ${isHub ? `<circle r="2.6" fill="${col}"/>` : ""}
+            <text x="${c.lx}" y="${c.ly}" text-anchor="${c.anchor}" font-size="12" font-weight="${isHub ? 800 : 600}" fill="${textMain}" paint-order="stroke" stroke="${landFill}" stroke-width="3.5" stroke-linejoin="round">${c.name}</text>
+          </g>
+        `;
+      });
+      html += `</g>`;
+
+      // Kaohsiung Hub Pill
+      html += `
+        <g transform="translate(${KHH_PT[0]},${KHH_PT[1]})">
+          <rect x="-46" y="-18" width="156" height="34" rx="17" fill="#0f172a"/>
+          <text x="32" y="3" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">✈ 高雄小港 (KHH)</text>
+        </g>
+      `;
+
+      svg.innerHTML = html;
+
+      // Bind click on city nodes
+      svg.querySelectorAll(".city-node").forEach(node => {
+        node.addEventListener("click", () => {
+          const cid = node.getAttribute("data-city");
+          const pid = node.getAttribute("data-plan");
+          selectMapPlan(pid, cid);
+        });
+      });
+    }
+
+    function animateViewBox(targetArr) {
+      const svg = document.getElementById("japan-map-svg");
+      if (vbAnimFrame) cancelAnimationFrame(vbAnimFrame);
+      const start = [...currentVB];
+      const startTime = performance.now();
+      const dur = 520;
+      function step(now) {
+        const t = Math.min(1, (now - startTime) / dur);
+        const ease = 1 - Math.pow(1 - t, 3);
+        currentVB = start.map((s, i) => s + (targetArr[i] - s) * ease);
+        svg.setAttribute("viewBox", currentVB.map(v => v.toFixed(1)).join(" "));
+        if (t < 1) vbAnimFrame = requestAnimationFrame(step);
+      }
+      vbAnimFrame = requestAnimationFrame(step);
+    }
+
+    function playRouteAnimation(pid) {
+      const svg = document.getElementById("japan-map-svg");
+      const routes = svg.querySelectorAll(".plan-route");
+      const flights = svg.querySelectorAll(".flight-arc");
+      const cities = svg.querySelectorAll(".city-node");
+      const beaconLayer = document.getElementById("layer-beacon");
+      beaconLayer.innerHTML = "";
+
+      routes.forEach(p => {
+        const match = (pid === "all" || p.getAttribute("data-plan") === pid);
+        p.style.opacity = match ? "0.95" : "0.14";
+        p.style.strokeWidth = (pid !== "all" && match) ? "4" : "3";
+        if (match) {
+          const len = p.getTotalLength();
+          const isDashed = p.hasAttribute("stroke-dasharray");
+          if (!isDashed) {
+            p.style.transition = "none";
+            p.style.strokeDasharray = `${len}`;
+            p.style.strokeDashoffset = `${len}`;
+            p.getBoundingClientRect();
+            p.style.transition = "stroke-dashoffset 0.9s cubic-bezier(0.22,1,0.36,1), opacity 0.35s ease";
+            p.style.strokeDashoffset = "0";
+          }
+        }
+      });
+
+      flights.forEach(f => {
+        const fp = f.getAttribute("data-plan");
+        const match = (pid === "all" || fp === pid || (pid === "p4" && fp === "p1"));
+        f.style.opacity = match ? "0.65" : "0.08";
+      });
+
+      cities.forEach(c => {
+        const cp = c.getAttribute("data-plan");
+        const match = (pid === "all" || cp === pid);
+        c.style.opacity = match ? "1" : "0.22";
+      });
+
+      // Add moving SVG glowing dot along the first primary route when focused on a single plan
+      if (pid !== "all") {
+        const plan = PLANS[pid];
+        const primaryPaths = Array.from(svg.querySelectorAll(`.plan-route[data-plan="${pid}"]`));
+        primaryPaths.slice(0, 2).forEach((p, idx) => {
+          const d = p.getAttribute("d");
+          beaconLayer.innerHTML += `
+            <circle r="5" fill="${plan.color}" stroke="#ffffff" stroke-width="2">
+              <animateMotion dur="${2.4 + idx * 0.5}s" repeatCount="indefinite" path="${d}"/>
+            </circle>
+          `;
+        });
+      }
+    }
+
+    function renderSpotlight(pid, highlightCity = null) {
+      const box = document.getElementById("map-spotlight");
+      if (pid === "all") {
+        box.innerHTML = `
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-rose-500/10 text-rose-500 mb-3">四方案同花期總覽</div>
+            <h3 class="text-lg font-extrabold text-[var(--foreground)] mb-2">點選上方任一方案看動態放大！</h3>
+            <p class="scale-text text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed mb-4">
+              四條路線的滿開核心都落在 <strong class="text-[var(--foreground)]">2027/3/25–4/8</strong>，從高雄小港（KHH）出發就能串聯千株級櫻花海與 1 晚溫泉一泊二食。
+            </p>
+            <div class="space-y-2.5">
+              ${Object.values(PLANS).map(p => `
+                <button type="button" onclick="selectMapPlan('${p.id}')"
+                  class="w-full text-left p-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)]/60 hover:opacity-90 transition cursor-pointer flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-xs font-extrabold" style="color:${p.color}">${p.rank}・${p.shortName}</div>
+                    <div class="text-xs text-[var(--muted-foreground)] truncate">${p.flight}</div>
+                  </div>
+                  <span class="text-xs font-bold text-[var(--muted-foreground)] shrink-0">查看 →</span>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+            💡 想一鍵放給長輩看？點右上角 <strong class="text-rose-500">「▶ 自動播放」</strong>！
+          </div>
+        `;
+        return;
+      }
+
+      const p = PLANS[pid];
+      const cityNote = highlightCity && CITIES[highlightCity]
+        ? `<div class="mb-3 p-2.5 rounded-xl border text-xs" style="border-color:${p.color}; background:${p.color}14">
+             <strong style="color:${p.color}">📍 ${CITIES[highlightCity].name}：</strong>
+             <span class="text-[var(--foreground)]">${CITIES[highlightCity].note}</span>
+           </div>`
+        : "";
+
+      box.innerHTML = `
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full text-white" style="background:${p.color}">${p.rank}</span>
+            <button type="button" onclick="selectMapPlan('all')" class="text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">← 回日本全圖</button>
+          </div>
+          <h3 class="text-lg font-extrabold text-[var(--foreground)] mb-1">${p.shortName}</h3>
+          <div class="text-xs font-semibold text-[var(--muted-foreground)] mb-3">${p.region}</div>
+          ${cityNote}
+          <div class="space-y-2.5 text-xs sm:text-sm scale-text">
+            <div class="p-2.5 rounded-xl bg-[var(--background)]/70 border border-[var(--border)]">
+              <div class="text-xs font-bold text-[var(--muted-foreground)]">✈ 高雄小港出發</div>
+              <div class="font-semibold text-[var(--foreground)] mt-0.5">${p.flight}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[var(--background)]/70 border border-[var(--border)]">
+              <div class="text-xs font-bold text-[var(--muted-foreground)]">🌸 千株爆量櫻花保證</div>
+              <div class="text-[var(--foreground)] mt-0.5">${p.sakura}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[var(--background)]/70 border border-[var(--border)]">
+              <div class="text-xs font-bold text-[var(--muted-foreground)]">🚆 列車・遊船・溫泉</div>
+              <div class="text-[var(--foreground)] mt-0.5">${p.transport}；${p.onsenFood}</div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-[var(--border)] flex items-center justify-between gap-2">
+          <a href="#card-${p.id}" class="text-xs font-bold hover:underline" style="color:${p.color}">往下看 Day 1–6 詳細行程 ↓</a>
+          <button type="button" onclick="castVote('${p.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white cursor-pointer" style="background:${p.color}">❤️ 投這案一票</button>
+        </div>
+      `;
+    }
+
+    function selectMapPlan(pid, highlightCity = null) {
+      currentPlan = pid;
+      // Update tab visual states
+      document.querySelectorAll(".map-tab").forEach(btn => {
+        const bp = btn.getAttribute("data-plan");
+        const active = bp === pid;
+        const col = bp === "all" ? "#0f172a" : PLANS[bp].color;
+        if (active) {
+          btn.style.background = col;
+          btn.style.color = "#ffffff";
+          btn.style.borderColor = col;
+        } else {
+          btn.style.background = "var(--card)";
+          btn.style.color = "var(--foreground)";
+          btn.style.borderColor = "var(--border)";
+        }
+      });
+
+      const targetVB = pid === "all" ? FULL_VB : PLANS[pid].viewBox.split(" ").map(Number);
+      animateViewBox(targetVB);
+      playRouteAnimation(pid);
+      renderSpotlight(pid, highlightCity);
+    }
+
+    // =========================================================================
+    // 3. PARALLAX SCROLL PLAN CARDS (Interactive Day 1–6 Switcher)
+    // =========================================================================
+    function renderPlanCards() {
+      const container = document.getElementById("plan-cards-container");
+      container.innerHTML = Object.values(PLANS).map(p => `
+        <article id="card-${p.id}" class="reveal rounded-2xl border border-[var(--border)] bg-[var(--card)] overflow-hidden shadow-sm">
+          <div class="h-1.5 w-full" style="background:${p.color}"></div>
+          <div class="p-5 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                  <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full text-white" style="background:${p.color}">${p.rank}</span>
+                  <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">✈ ${p.flight}</span>
+                </div>
+                <h3 class="text-xl sm:text-2xl font-extrabold text-[var(--foreground)]">${p.shortName}</h3>
+                <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">${p.bloom}</p>
+              </div>
+              <button type="button" onclick="selectMapPlan('${p.id}'); document.getElementById('map-section').scrollIntoView({behavior:'smooth'});"
+                class="self-start sm:self-center shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer">
+                🗺️ 在地圖上看動畫
+              </button>
+            </div>
+
+            <!-- 3 Highlight Pills -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 mb-5 text-sm sm:text-base scale-text leading-relaxed">
+              <div class="p-4 rounded-xl bg-[var(--background)]/70 border border-[var(--border)]">
+                <div class="text-sm font-extrabold mb-1.5" style="color:${p.color}">🌸 爆量櫻花亮點</div>
+                <div class="text-[var(--foreground)]">${p.sakura}</div>
+              </div>
+              <div class="p-4 rounded-xl bg-[var(--background)]/70 border border-[var(--border)]">
+                <div class="text-sm font-extrabold mb-1.5" style="color:${p.color}">♨️ 溫泉與必吃美食</div>
+                <div class="text-[var(--foreground)]">${p.onsenFood}</div>
+              </div>
+              <div class="p-4 rounded-xl bg-[var(--background)]/70 border border-[var(--border)]">
+                <div class="text-sm font-extrabold mb-1.5" style="color:${p.color}">🦯 長輩貼心提醒</div>
+                <div class="text-[var(--foreground)]">${p.elderTip}</div>
+              </div>
+            </div>
+
+            <!-- Interactive Day 1-6 Selector -->
+            <div class="border-t border-[var(--border)] pt-5">
+              <div class="text-sm font-bold text-[var(--muted-foreground)] mb-3">點選天數查看 6 天 5 夜每日景點介紹：</div>
+              <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2" id="day-tabs-${p.id}">
+                ${p.days.map((day, idx) => `
+                  <button type="button" data-idx="${idx}" onclick="showDay('${p.id}', ${idx})"
+                    class="day-btn-${p.id} shrink-0 px-3.5 py-2 rounded-xl text-sm font-bold border transition cursor-pointer"
+                    style="${idx === 0 ? `background:${p.color};color:#fff;border-color:${p.color}` : 'background:var(--background);color:var(--foreground);border-color:var(--border)'}">
+                    ${day.d}
+                  </button>
+                `).join("")}
+              </div>
+              <div id="day-detail-${p.id}" class="mt-3 p-5 rounded-2xl bg-[var(--background)]/85 border border-[var(--border)] scale-text">
+                <div class="font-extrabold text-lg sm:text-xl text-[var(--foreground)] mb-2">${p.days[0].d}｜${p.days[0].title}</div>
+                <p class="text-base sm:text-lg text-[var(--foreground)]/90 leading-relaxed">${p.days[0].desc}</p>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function showDay(pid, idx) {
+      const p = PLANS[pid];
+      const day = p.days[idx];
+      document.querySelectorAll(`.day-btn-${pid}`).forEach((b, i) => {
+        if (i === idx) {
+          b.style.background = p.color;
+          b.style.color = "#ffffff";
+          b.style.borderColor = p.color;
+        } else {
+          b.style.background = "var(--background)";
+          b.style.color = "var(--foreground)";
+          b.style.borderColor = "var(--border)";
+        }
+      });
+      document.getElementById(`day-detail-${pid}`).innerHTML = `
+        <div class="font-extrabold text-lg sm:text-xl text-[var(--foreground)] mb-2">${day.d}｜${day.title}</div>
+        <p class="text-base sm:text-lg text-[var(--foreground)]/90 leading-relaxed">${day.desc}</p>
+      `;
+    }
+
+    // =========================================================================
+    // 4. AUTO-PLAY ELDER-FRIENDLY SLIDESHOW MODE
+    // =========================================================================
+    const SLIDES = [
+      {
+        badge: "2027 春季家族賞櫻提案",
+        color: "#E11D48",
+        title: "明年 3 月底～4 月初，我們一起去日本看櫻花海！",
+        subtitle: "高雄小港出發・5～6 天・全程只換 1 次飯店（市區＋1 晚質感溫泉一泊二食）",
+        bullets: [
+          "🌸 嚴選「千株級爆量花海」，不看零星幾株",
+          "🚆 坐觀光列車與賞櫻遊船＋搭配計程車／1 日包車，長輩不鐵腿",
+          "🍣 主打在地頂級海鮮、百年鰻魚飯、黑豚地雞與溫泉懷石料理",
+          "🗺️ 排除關西與剛去過的北陸，以下 4 個同花期精選方案請大家投票！"
+        ]
+      },
+      ...Object.values(PLANS).map(p => ({
+        badge: p.rank,
+        color: p.color,
+        title: p.shortName,
+        subtitle: `${p.region} ｜ ✈ ${p.flight}`,
+        bullets: [
+          `🌸 爆量櫻花：${p.sakura}`,
+          `🚆 列車遊船：${p.transport}`,
+          `♨️ 溫泉美食：${p.onsenFood}`,
+          `🦯 貼心設計：${p.elderTip}`
+        ],
+        planId: p.id
+      })),
+      {
+        badge: "投票總結",
+        color: "#059669",
+        title: "四個方案各有絕招，大家最心動哪一個？",
+        subtitle: "點「關閉」就能在網頁最下方直接投票，並複製結果貼到 LINE 群組！",
+        bullets: [
+          "🥇 ① 北九州：傳統航空最順＋機場最近＋3,000 株花海＋由布院溫泉（綜合第一）",
+          "🥈 ② 東京＋東靜岡：天天直飛＋豪華海景列車去伊豆＋三島吃鰻魚飯 45 分回東京",
+          "🥉 ③ 岡山・高松：全程最平坦舒壓＋雙三大名園＋雙遊船＋琴平溫泉",
+          "4️⃣ ④ 廣島・宮島：住宮島看滿退潮大鳥居＋肥美牡蠣＋岩國錦帶橋大景"
+        ]
+      }
+    ];
+
+    let slideIdx = 0;
+    let slidePlaying = true;
+    let slideDuration = 9000; // Default 9s elder-friendly pace
+    let slideElapsed = 0;
+    let slideTimer = null;
+
+    function renderSlide() {
+      const s = SLIDES[slideIdx];
+      document.getElementById("slide-counter").textContent = `${slideIdx + 1} / ${SLIDES.length}`;
+
+      const dotsHtml = SLIDES.map((_, i) => `
+        <button type="button" onclick="goSlide(${i})"
+          class="h-2.5 rounded-full transition-all cursor-pointer ${i === slideIdx ? 'w-7 bg-rose-500' : 'w-2.5 bg-[var(--border)]'}"></button>
+      `).join("");
+      document.getElementById("slide-dots").innerHTML = dotsHtml;
+
+      document.getElementById("slide-stage").innerHTML = `
+        <div class="slide-anim rounded-3xl border-2 bg-[var(--card)] p-6 sm:p-10 shadow-lg" style="border-color:${s.color}55">
+          <div class="inline-flex items-center px-3.5 py-1 rounded-full text-sm font-extrabold text-white mb-4" style="background:${s.color}">
+            ${s.badge}
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-[var(--foreground)] leading-snug mb-3">${s.title}</h2>
+          <p class="text-base sm:text-lg font-semibold text-[var(--muted-foreground)] mb-6">${s.subtitle}</p>
+          <ul class="space-y-3.5">
+            ${s.bullets.map(b => `
+              <li class="p-3.5 sm:p-4 rounded-2xl bg-[var(--background)] border border-[var(--border)] text-base sm:text-xl font-medium text-[var(--foreground)] leading-relaxed">
+                ${b}
+              </li>
+            `).join("")}
+          </ul>
+        </div>
+      `;
+      slideElapsed = 0;
+      document.getElementById("slide-progress").style.width = "0%";
+    }
+
+    function startSlideTick() {
+      if (slideTimer) clearInterval(slideTimer);
+      slideTimer = setInterval(() => {
+        if (!slidePlaying) return;
+        slideElapsed += 100;
+        const pct = Math.min(100, (slideElapsed / slideDuration) * 100);
+        document.getElementById("slide-progress").style.width = pct + "%";
+        if (slideElapsed >= slideDuration) {
+          slideIdx = (slideIdx + 1) % SLIDES.length;
+          renderSlide();
+        }
+      }, 100);
+    }
+
+    function openSlideshow() {
+      const modal = document.getElementById("slideshow-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      slideIdx = 0;
+      slidePlaying = true;
+      document.getElementById("btn-slide-toggle").textContent = "⏸ 暫停播放";
+      if (!SakuraBGM.userMuted && !SakuraBGM.playing) {
+        SakuraBGM.start();
+      }
+      renderSlide();
+      startSlideTick();
+    }
+
+    function closeSlideshow() {
+      const modal = document.getElementById("slideshow-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      if (slideTimer) clearInterval(slideTimer);
+    }
+
+    function goSlide(i) {
+      slideIdx = (i + SLIDES.length) % SLIDES.length;
+      renderSlide();
+    }
+
+    // =========================================================================
+    // 5. BUILT-IN SAKURA KOTO BGM (Web Audio API — Zero External Files / Offline Ready)
+    //    Plays the traditional Japanese folk melody "Sakura Sakura" (さくら さくら)
+    // =========================================================================
+    const SakuraBGM = (() => {
+      let ctx = null;
+      let master = null;
+      let wetInput = null;
+      let playing = false;
+      let userMuted = false;
+      let stepTimer = null;
+      let noteIndex = 0;
+
+      // Note frequencies (Hz) in Japanese In-sen / Miyako-bushi scale
+      const F = {
+        A2: 110.00, C3: 130.81, E3: 164.81, F3: 174.61, A3: 220.00,
+        B3: 246.94, C4: 261.63, E4: 329.63, F4: 349.23, A4: 440.00,
+        B4: 493.88, C5: 523.25, E5: 659.25, F5: 698.46, A5: 880.00
+      };
+
+      // [melodyNote, beats, optionalBassNote, optionalChimeNote]
+      const SCORE = [
+        // Sa-ku-ra, Sa-ku-ra
+        ["A4", 1.0, "A2", null], ["A4", 1.0, null, null], ["B4", 2.0, "E3", "E5"],
+        ["A4", 1.0, "A2", null], ["A4", 1.0, null, null], ["B4", 2.0, "E3", null],
+        // Ya-yo-i no so-ra wa
+        ["A4", 1.0, "A2", null], ["B4", 1.0, null, null], ["C5", 1.0, "F3", "A5"], ["B4", 1.0, null, null],
+        ["A4", 1.0, "A2", null], ["B4", 0.5, null, null], ["A4", 0.5, null, null], ["F4", 2.0, "F3", null],
+        // Mi-wa-ta-su ka-gi-ri
+        ["E4", 1.0, "E3", null], ["C4", 1.0, null, null], ["E4", 1.0, "A2", null], ["F4", 1.0, null, null],
+        ["E4", 1.0, "E3", null], ["E4", 0.5, null, null], ["C4", 0.5, null, null], ["B3", 2.0, "E3", "E5"],
+        // Ka-su-mi ka ku-mo ka
+        ["A4", 1.0, "A2", null], ["B4", 1.0, null, null], ["C5", 1.0, "F3", null], ["B4", 1.0, null, null],
+        ["A4", 1.0, "A2", null], ["B4", 0.5, null, null], ["A4", 0.5, null, null], ["F4", 2.0, "F3", "A5"],
+        // Ni-o-i zo i-zu-ru
+        ["E4", 1.0, "E3", null], ["C4", 1.0, null, null], ["E4", 1.0, "A2", null], ["F4", 1.0, null, null],
+        ["E4", 1.0, "E3", null], ["E4", 0.5, null, null], ["C4", 0.5, null, null], ["B3", 2.0, "E3", null],
+        // I-za-ya, i-za-ya
+        ["A4", 1.0, "A2", null], ["A4", 1.0, null, null], ["B4", 2.0, "E3", "E5"],
+        ["A4", 1.0, "A2", null], ["A4", 1.0, null, null], ["B4", 2.0, "E3", null],
+        // Mi-ni yu-ka-n
+        ["E4", 1.0, "A2", null], ["F4", 1.0, null, null], ["B4", 0.5, "E3", null], ["A4", 0.5, null, null],
+        ["F4", 1.0, null, null], ["E4", 3.0, "A2", "A5"],
+        // Soft pentatonic koto breeze interlude before looping
+        ["A4", 1.0, "A2", null], ["C5", 1.0, null, null], ["E5", 1.0, "E3", null], ["F5", 1.0, null, null],
+        ["E5", 1.5, "A2", null], ["C5", 0.5, null, null], ["B4", 2.0, "E3", null]
+      ];
+
+      function initAudio() {
+        if (ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        ctx = new AudioCtx();
+        master = ctx.createGain();
+        master.gain.value = 0.0001;
+        master.connect(ctx.destination);
+
+        // Gentle temple-garden echo (feedback delay + lowpass)
+        const delay = ctx.createDelay(1.0);
+        delay.delayTime.value = 0.36;
+        const fb = ctx.createGain();
+        fb.gain.value = 0.26;
+        const echoFilter = ctx.createBiquadFilter();
+        echoFilter.type = "lowpass";
+        echoFilter.frequency.value = 1500;
+        const wetGain = ctx.createGain();
+        wetGain.gain.value = 0.34;
+
+        wetInput = ctx.createGain();
+        wetInput.connect(master);
+        wetInput.connect(delay);
+        delay.connect(echoFilter);
+        echoFilter.connect(fb);
+        fb.connect(delay);
+        echoFilter.connect(wetGain);
+        wetGain.connect(master);
+      }
+
+      function pluckKoto(freq, when, dur, gainLevel = 0.24) {
+        if (!ctx || !wetInput) return;
+        const filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(2400, when);
+        filter.frequency.exponentialRampToValueAtTime(460, when + Math.min(dur, 1.9));
+
+        const env = ctx.createGain();
+        env.gain.setValueAtTime(0.0001, when);
+        env.gain.linearRampToValueAtTime(gainLevel, when + 0.018);
+        env.gain.exponentialRampToValueAtTime(0.0008, when + dur + 0.55);
+
+        const osc1 = ctx.createOscillator();
+        osc1.type = "triangle";
+        osc1.frequency.setValueAtTime(freq, when);
+
+        const osc2 = ctx.createOscillator();
+        osc2.type = "sine";
+        osc2.frequency.setValueAtTime(freq * 2, when);
+        const h2Gain = ctx.createGain();
+        h2Gain.gain.setValueAtTime(0.24, when);
+        h2Gain.gain.exponentialRampToValueAtTime(0.02, when + 0.45);
+
+        osc1.connect(filter);
+        osc2.connect(h2Gain);
+        h2Gain.connect(filter);
+        filter.connect(env);
+        env.connect(wetInput);
+
+        osc1.start(when);
+        osc2.start(when);
+        osc1.stop(when + dur + 0.65);
+        osc2.stop(when + dur + 0.65);
+      }
+
+      function playChime(freq, when) {
+        if (!ctx || !wetInput) return;
+        const osc = ctx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, when);
+        const env = ctx.createGain();
+        env.gain.setValueAtTime(0.0001, when);
+        env.gain.linearRampToValueAtTime(0.045, when + 0.03);
+        env.gain.exponentialRampToValueAtTime(0.0005, when + 2.2);
+        osc.connect(env);
+        env.connect(wetInput);
+        osc.start(when);
+        osc.stop(when + 2.3);
+      }
+
+      function scheduleNext() {
+        if (!playing || !ctx) return;
+        const beatSec = 0.86; // Peaceful ~70 BPM
+        const [mel, beats, bass, chime] = SCORE[noteIndex];
+        const now = ctx.currentTime + 0.04;
+        const dur = beats * beatSec;
+
+        if (mel && F[mel]) pluckKoto(F[mel], now, dur * 1.15, 0.24);
+        if (bass && F[bass]) pluckKoto(F[bass], now, dur * 1.6, 0.13);
+        if (chime && F[chime]) playChime(F[chime], now + 0.06);
+
+        noteIndex = (noteIndex + 1) % SCORE.length;
+        stepTimer = setTimeout(scheduleNext, dur * 1000);
+      }
+
+      function syncButtons() {
+        const topBtn = document.getElementById("btn-music-toggle");
+        const slideBtn = document.getElementById("btn-slide-music");
+        if (topBtn) {
+          topBtn.innerHTML = playing
+            ? `<span class="text-rose-500">🎵</span><span class="hidden sm:inline text-rose-500 font-bold">音樂播放中</span>`
+            : `<span>🔇</span><span class="hidden sm:inline">櫻花音樂</span>`;
+          topBtn.style.borderColor = playing ? "#e11d48" : "var(--border)";
+        }
+        if (slideBtn) {
+          slideBtn.textContent = playing ? "🎵 櫻花音樂：開" : "🔇 櫻花音樂：關";
+        }
+      }
+
+      return {
+        get playing() { return playing; },
+        get userMuted() { return userMuted; },
+        start() {
+          initAudio();
+          if (!ctx) return;
+          if (ctx.state === "suspended") ctx.resume();
+          if (playing) return;
+          playing = true;
+          userMuted = false;
+          master.gain.cancelScheduledValues(ctx.currentTime);
+          master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), ctx.currentTime);
+          master.gain.linearRampToValueAtTime(0.32, ctx.currentTime + 0.6);
+          syncButtons();
+          scheduleNext();
+        },
+        stop(manual = false) {
+          playing = false;
+          if (manual) userMuted = true;
+          if (stepTimer) clearTimeout(stepTimer);
+          if (ctx && master) {
+            master.gain.cancelScheduledValues(ctx.currentTime);
+            master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), ctx.currentTime);
+            master.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
+          }
+          syncButtons();
+        },
+        toggle() {
+          if (playing) this.stop(true);
+          else this.start();
+        }
+      };
+    })();
+
+    // =========================================================================
+    // 6. FAMILY VOTING (localStorage + Copy to LINE)
+    // =========================================================================
+    const VOTE_KEY = "sakura2027_family_votes_v1";
+    let votes = { p1: 0, p2: 0, p3: 0, p4: 0 };
+    try {
+      const saved = JSON.parse(localStorage.getItem(VOTE_KEY) || "null");
+      if (saved) votes = { ...votes, ...saved };
+    } catch (_) {}
+
+    function saveVotes() {
+      try { localStorage.setItem(VOTE_KEY, JSON.stringify(votes)); } catch (_) {}
+    }
+
+    function castVote(pid) {
+      votes[pid] = (votes[pid] || 0) + 1;
+      saveVotes();
+      renderVotes();
+    }
+
+    function renderVotes() {
+      const total = Object.values(votes).reduce((a, b) => a + b, 0);
+      const grid = document.getElementById("vote-grid");
+      grid.innerHTML = Object.values(PLANS).map(p => {
+        const count = votes[p.id] || 0;
+        const pct = total ? Math.round((count / total) * 100) : 0;
+        return `
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)]/70 p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-xs font-extrabold" style="color:${p.color}">${p.rank}</span>
+                <span class="text-xs font-mono font-bold text-[var(--foreground)]">${count} 票 (${pct}%)</span>
+              </div>
+              <div class="font-bold text-sm text-[var(--foreground)] mb-2">${p.shortName}</div>
+              <div class="h-2 rounded-full bg-[var(--border)] overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background:${p.color}"></div>
+              </div>
+            </div>
+            <button type="button" onclick="castVote('${p.id}')"
+              class="w-full py-2 rounded-lg text-xs font-bold text-white hover:opacity-90 transition cursor-pointer"
+              style="background:${p.color}">
+              ❤️ 投這個方案一票
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 7. INIT: Petals, Parallax, Scroll Reveal, Events, Theme Sync
+    // =========================================================================
+    function initPetals() {
+      const wrap = document.getElementById("petal-container");
+      for (let i = 0; i < 16; i++) {
+        const el = document.createElement("span");
+        el.className = "petal";
+        el.style.left = `${(i * 6.5) % 98}%`;
+        el.style.animationDuration = `${8 + (i % 5) * 2.2}s`;
+        el.style.animationDelay = `${-(i * 1.1)}s`;
+        el.style.transform = `scale(${0.75 + (i % 3) * 0.25})`;
+        wrap.appendChild(el);
+      }
+    }
+
+    function initScrollEffects() {
+      const obs = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+          if (e.isIntersecting) e.target.classList.add("visible");
+        });
+      }, { threshold: 0.12 });
+      document.querySelectorAll(".reveal").forEach(el => obs.observe(el));
+
+      const bg = document.getElementById("hero-parallax-bg");
+      window.addEventListener("scroll", () => {
+        const y = Math.min(window.scrollY, 500);
+        bg.style.transform = `translate3d(0, ${y * 0.18}px, 0)`;
+      }, { passive: true });
+    }
+
+    // Bind UI controls
+    document.querySelectorAll(".map-tab").forEach(btn => {
+      btn.addEventListener("click", () => selectMapPlan(btn.getAttribute("data-plan")));
+    });
+    document.getElementById("btn-replay-map").addEventListener("click", () => playRouteAnimation(currentPlan));
+    document.getElementById("btn-music-toggle").addEventListener("click", () => SakuraBGM.toggle());
+    document.getElementById("btn-slide-music").addEventListener("click", () => SakuraBGM.toggle());
+    document.getElementById("btn-open-slideshow").addEventListener("click", openSlideshow);
+    document.getElementById("btn-hero-slideshow").addEventListener("click", openSlideshow);
+    document.getElementById("btn-close-slideshow").addEventListener("click", closeSlideshow);
+    document.getElementById("btn-slide-prev").addEventListener("click", () => goSlide(slideIdx - 1));
+    document.getElementById("btn-slide-next").addEventListener("click", () => goSlide(slideIdx + 1));
+
+    document.getElementById("btn-slide-toggle").addEventListener("click", (e) => {
+      slidePlaying = !slidePlaying;
+      e.target.textContent = slidePlaying ? "⏸ 暫停播放" : "▶ 繼續播放";
+    });
+    document.getElementById("btn-slide-speed").addEventListener("click", (e) => {
+      slideDuration = slideDuration === 9000 ? 6000 : 9000;
+      e.target.textContent = slideDuration === 9000 ? "⏱ 慢速 9 秒（長輩閱讀）" : "⏱ 標準 6 秒";
+    });
+
+    document.getElementById("btn-elder-font").addEventListener("click", (e) => {
+      document.body.classList.toggle("elder-large");
+      const on = document.body.classList.contains("elder-large");
+      e.target.textContent = on ? "🔍 標準字" : "🔍 大字";
+    });
+
+    document.getElementById("btn-reset-vote").addEventListener("click", () => {
+      votes = { p1: 0, p2: 0, p3: 0, p4: 0 };
+      saveVotes();
+      renderVotes();
+    });
+
+    document.getElementById("btn-copy-vote").addEventListener("click", async () => {
+      const lines = [
+        "🌸 2027 日本賞櫻（高雄出發 3月底–4月初）家人投票結果：",
+        ...Object.values(PLANS).map(p => `${p.rank} ${p.shortName}：${votes[p.id] || 0} 票`)
+      ].join("\n");
+      try {
+        await navigator.clipboard.writeText(lines);
+        const toast = document.getElementById("copy-toast");
+        toast.classList.remove("hidden");
+        setTimeout(() => toast.classList.add("hidden"), 3500);
+      } catch (_) {
+        alert(lines);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      const modal = document.getElementById("slideshow-modal");
+      if (modal.classList.contains("hidden")) return;
+      if (e.key === "Escape") closeSlideshow();
+      if (e.key === "ArrowRight") goSlide(slideIdx + 1);
+      if (e.key === "ArrowLeft") goSlide(slideIdx - 1);
+      if (e.key === " ") {
+        e.preventDefault();
+        slidePlaying = !slidePlaying;
+        document.getElementById("btn-slide-toggle").textContent = slidePlaying ? "⏸ 暫停播放" : "▶ 繼續播放";
+      }
+    });
+
+    window.addEventListener("themechange", () => {
+      buildJapanMap();
+      selectMapPlan(currentPlan);
+    });
+
+    // Boot
+    initPetals();
+    buildJapanMap();
+    renderPlanCards();
+    renderVotes();
+    selectMapPlan("all");
+    initScrollEffects();
+  </script>
+</body>
+</html>
