@@ -3,6 +3,14 @@
    Vanilla CSS · Warm Paper Palette · Elder-Friendly Typography
    ========================================================================== */
 
+@font-face {
+  font-family: "MasaXingshu";
+  src: url("fonts/MasaFont-Couplet.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* Warm Washi Paper Palette (Low-glare, elder-friendly) */
   --bg: #faf6f0;
@@ -32,6 +40,7 @@
   /* Typography */
   --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
   --font-sans: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-calligraphy: "MasaXingshu", "DFKai-SB", "BiauKai", "Kaiti TC", "Noto Serif TC", serif;
 
   /* Scale & Rhythm */
   --base-size: 16.5px;
@@ -389,27 +398,69 @@ button {
 }
 
 .hero-eyebrow {
-  font-size: 0.88rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: #f9d4dc;
-  margin-bottom: 0.85rem;
+  font-size: clamp(1.08rem, 2.2vw, 1.38rem);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.55;
+  color: #ffe8ef;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+  margin-bottom: 1.15rem;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+}
+
+.eyebrow-sep {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .hero-eyebrow {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.65rem;
+  }
+  .eyebrow-sep {
+    display: inline;
+    opacity: 0.72;
+  }
 }
 
 .hero-title {
-  font-family: var(--font-serif);
-  font-weight: 700;
-  font-size: clamp(1.85rem, 4.2vw, 3rem);
-  line-height: 1.28;
-  letter-spacing: 0.03em;
-  margin: 0 0 1rem;
-  color: #ffffff;
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.28);
-  max-width: 780px;
+  font-family: var(--font-calligraphy);
+  font-weight: 400;
+  font-size: clamp(2.15rem, 8.6vw, 4.55rem);
+  line-height: 1.24;
+  letter-spacing: 0.08em;
+  margin: 0 0 1.25rem;
+  color: #fffdf9;
+  text-shadow: 0 4px 24px rgba(18, 10, 8, 0.62), 0 1px 4px rgba(18, 10, 8, 0.48);
+  max-width: 940px;
+}
+
+.couplet-line {
+  display: block;
+  white-space: nowrap;
+}
+
+.couplet-line-lower {
+  margin-top: 0.14em;
+}
+
+@media (min-width: 640px) {
+  .couplet-line-lower {
+    padding-left: 1.25em;
+  }
+}
+
+.slide-title.slide-couplet {
+  font-family: var(--font-calligraphy);
+  font-weight: 400;
+  font-size: clamp(2rem, 5.2vw, 3.4rem);
+  letter-spacing: 0.08em;
+  line-height: 1.26;
 }
 
 .hero-lead {

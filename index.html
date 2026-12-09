@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>2027 日本賞櫻家族提案・高雄出發四大精選動線</title>
   <meta name="description" content="2027/3/25–4/8 高雄小港進出・專為帶長輩設計的 5～6 天日本賞櫻指南：北九州、東京＋東靜岡、岡山高松、廣島宮島四大千株櫻花海動線、實景導覽、動態地圖與家庭 LINE 投票。" />
-  <meta property="og:title" content="2027 日本賞櫻家族提案・帶長輩輕鬆看千株櫻花海" />
+  <meta property="og:title" content="2027 日本賞櫻｜怪人遠征千株櫻海・全員控管一抹白唇" />
   <meta property="og:description" content="高雄小港進出・5～6 天只換一次飯店（市區連住＋1 晚溫泉一泊二食）：北九州、東京＋東靜岡、岡山高松、廣島宮島四大同花期方案實景導覽與家人投票。" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://k1y2z3-maker.github.io/2027-sakura-guide/" />
@@ -14,6 +14,7 @@
   <meta property="og:image:height" content="714" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://k1y2z3-maker.github.io/2027-sakura-guide/images/hero-sakura.jpg" />
+  <link rel="preload" href="fonts/MasaFont-Couplet.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
@@ -64,15 +65,15 @@
         <div class="container">
           <div class="hero-eyebrow">
             <span>✈ 高雄小港（KHH）進出</span>
-            <span>｜</span>
+            <span class="eyebrow-sep" aria-hidden="true">｜</span>
             <span>2027/3/25 – 4/8 黃金同花期</span>
-            <span>｜</span>
+            <span class="eyebrow-sep" aria-hidden="true">｜</span>
             <span>避開關西與北陸</span>
           </div>
 
-          <h1 class="hero-title">
-            帶長輩輕鬆看千株櫻花海：<br />
-            四條精選賞櫻動線一次看懂
+          <h1 class="hero-title" aria-label="怪人遠征千株櫻海，全員控管一抹白唇">
+            <span class="couplet-line">怪人遠征千株櫻海</span>
+            <span class="couplet-line couplet-line-lower">全員控管一抹白唇</span>
           </h1>
 
           <p class="hero-lead">
@@ -1239,8 +1240,9 @@
         color: "#C83E5B",
         image: "images/hero-sakura.jpg",
         imageAlt: "日本春季名城護城河盛開染井吉野櫻",
-        title: "明年 3 月底～4 月初，帶家人看人生第一場日本櫻花海！",
-        subtitle: "高雄小港出發・5～6 天・全程只換 1 次飯店（市區連住＋1 晚質感溫泉一泊二食）",
+        isCouplet: true,
+        title: `<span class="couplet-line">怪人遠征千株櫻海</span><span class="couplet-line couplet-line-lower">全員控管一抹白唇</span>`,
+        subtitle: "高雄小港出發・2027/3/25–4/8・全程只換 1 次飯店（市區連住＋1 晚質感溫泉一泊二食）",
         bullets: [
           "🌸 嚴選「千株級爆量花海」並加碼浪漫護城河夜櫻，日夜一次看足",
           "🚆 坐觀光列車、賞櫻遊船，搭配計程車與 1 日專車包車，長輩不鐵腿",
@@ -1298,7 +1300,7 @@
           <img class="slide-hero-img" src="${s.image}" alt="${s.imageAlt}" />
           <div class="slide-inner">
             <span class="spotlight-rank" style="background:${s.color}">${s.badge}</span>
-            <h2 class="slide-title">${s.title}</h2>
+            <h2 class="slide-title ${s.isCouplet ? "slide-couplet" : ""}">${s.title}</h2>
             <p class="slide-subtitle">${s.subtitle}</p>
             <ul class="slide-bullets">
               ${s.bullets.map(b => `<li>${b}</li>`).join("")}
